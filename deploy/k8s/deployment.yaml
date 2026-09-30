@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: audience-agent}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: audience-agent}}
+  template:
+    metadata: {labels: {app: audience-agent}}
+    spec:
+      containers:
+      - name: api
+        image: registry/audience-agent:1.0.0
+        ports: [{containerPort: 8080}]
+        readinessProbe: {httpGet: {path: /healthz, port: 8080}}
