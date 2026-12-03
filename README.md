@@ -1364,6 +1364,12 @@ Before using with a real Adobe tenant:
 
 Audience definition and management assistance. Existing AEP capability agents retrieve inventory and authoritative sizes, detect equivalent definitions, propose segments and enforce write approval; Google adaptation is conceptual. The ten diagrams below are independent conceptual proposals; they do not claim Google integration, deployment, measured results or affiliation.
 
+### Adaptation strategy for the current repository
+
+Reuse api.py, models.py, planner.py, graph.py, security/policy.py, repository.py and the capability agents. Implement a Google-specific repository adapter alongside the existing AEP client, with an explicit mapping of supported audience resource types. The current AEP mutation capability must not be routed to Google without a separately implemented and approved boundary.
+
+Google integration references: [Google Ads reporting](https://developers.google.com/google-ads/api/docs/reporting/uireports) · [GA4 Data API](https://developers.google.com/analytics/devguides/reporting/data/v1). These are proposed adapter contracts; live data access and field compatibility must be validated separately.
+
 ### 01. Audience capability routing
 
 ![adobe-audience-agent: Audience capability routing](docs/graphics/google-ads/01-system-architecture.svg)
@@ -1371,6 +1377,12 @@ Audience definition and management assistance. Existing AEP capability agents re
 **Concept and architecture.** Route to the minimum necessary capability; authoritative reach cannot be inferred from LLM text.
 
 **How to read it.** Nodes are domain components; arrows identify proposed dependencies or feedback. Components: Audience request; Inventory agent; Size agent; Duplicate agent; Create agent; Optimize agent.
+
+**Step-by-step workflow:** Resolve intent and tenant, classify inventory, size, duplicate, create or optimize task, compile a typed plan and execute only its approved capability. Return source evidence and unsupported actions explicitly.
+
+**How to adapt the current repository:** Reuse planner.py and graph.py routing; implement Google capability contracts behind repository.py rather than changing the AEP client.
+
+**Outputs, failure handling and validation:** Test ambiguous capability, unsupported audience type and read/write misclassification; deny unsupported operations.
 
 ### 02. Audience definition equivalence
 
@@ -1380,6 +1392,12 @@ Audience definition and management assistance. Existing AEP capability agents re
 
 **How to read it.** Branches are independent inputs or analyses that converge for a checked result. Components: Two definitions; Normalize clauses A; Normalize clauses B; Canonical equality review.
 
+**Step-by-step workflow:** Parse both definitions into typed canonical clauses, normalize equivalent ordering and operators, compare canonical structures and report exact duplicates versus semantic similarities.
+
+**How to adapt the current repository:** Reuse DuplicateAgent's canonicalization; add Google resource-specific parsers for supported definition types rather than translating arbitrary XDM expressions.
+
+**Outputs, failure handling and validation:** Test reordered clauses, different operators and identical names with different definitions; do not infer member overlap.
+
 ### 03. Size change tracking
 
 ![adobe-audience-agent: Size change tracking](docs/graphics/google-ads/03-agent-workflow.svg)
@@ -1387,6 +1405,12 @@ Audience definition and management assistance. Existing AEP capability agents re
 **Concept and architecture.** Use comparable definitions and reporting windows; missing or zero baseline requires explicit handling.
 
 **How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Authoritative size A; Timestamp A; Authoritative size B; Timestamp B; Compute percent change.
+
+**Step-by-step workflow:** Retrieve authoritative aggregate size snapshots for the same definition and comparable periods, validate units and compute change as (new-old)/old when baseline is nonzero.
+
+**How to adapt the current repository:** Reuse SizeAgent and SizeChangeAgent; map supported Google report values into typed size evidence, explicitly marking unavailable or thresholded reach.
+
+**Outputs, failure handling and validation:** Test zero baseline, missing values and changed definitions; return undefined rather than fabricated growth.
 
 ### 04. Typed segment proposal
 
@@ -1396,6 +1420,12 @@ Audience definition and management assistance. Existing AEP capability agents re
 
 **How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Natural language brief; Resolve allowed fields; Build typed conditions; Validate schema; Review proposal.
 
+**Step-by-step workflow:** Translate a natural-language brief into typed conditions using an allowlisted schema, resolve field references, validate supported operators and produce a proposed segment definition.
+
+**How to adapt the current repository:** Reuse CreateAgent, planner.py and models.py. Add a Google-specific condition schema and parser; keep proposal read-only until a separate write adapter exists.
+
+**Outputs, failure handling and validation:** Test unresolved attributes, unsupported condition and denied permission; never translate arbitrary XDM to Google automatically.
+
 ### 05. Audience metadata model
 
 ![adobe-audience-agent: Audience metadata model](docs/graphics/google-ads/05-governance.svg)
@@ -1403,6 +1433,12 @@ Audience definition and management assistance. Existing AEP capability agents re
 **Concept and architecture.** Segment definitions and aggregate snapshots are distinct from raw member records.
 
 **How to read it.** Nodes are domain components; arrows identify proposed dependencies or feedback. Components: Segment definition; Condition clause; Source schema; Size snapshot; Campaign reference; Purpose policy.
+
+**Step-by-step workflow:** Store definition ID, clause structure, source schema, size snapshot, campaign association and purpose metadata as separate entities. Link versions with explicit provenance.
+
+**How to adapt the current repository:** Extend repository.py domain contracts with source-qualified resource names and aggregate measurement snapshots; a persistent relationship graph would be new work.
+
+**Outputs, failure handling and validation:** Validate IDs, temporal consistency and source permissions; no Google member list or individual profile is assumed.
 
 ### 06. Proposed Google audience mapping
 
@@ -1412,6 +1448,12 @@ Audience definition and management assistance. Existing AEP capability agents re
 
 **How to read it.** Sources are separated from mapping and analysis outputs. Components: Ads audience metadata; GA4 audience aggregates; Authorized CRM schema; Explicit resource mapping; Typed definition; Read-only analysis.
 
+**Step-by-step workflow:** Retrieve permitted Google Ads audience metadata, GA4 reports and approved CRM schema, normalize account/property keys and map only compatible resource types.
+
+**How to adapt the current repository:** Implement a proposed Google adapter behind repository.py, separate from aep/client.py. Maintain per-source contracts and allowlisted fields.
+
+**Outputs, failure handling and validation:** Test inaccessible resources, unsupported definitions and incomplete pages; never assume Adobe segmentation semantics match Google.
+
 ### 07. Optimization criteria
 
 ![adobe-audience-agent: Optimization criteria](docs/graphics/google-ads/07-use-case.svg)
@@ -1419,6 +1461,12 @@ Audience definition and management assistance. Existing AEP capability agents re
 **Concept and architecture.** Use supplied evidence only; no invented reach or propensity.
 
 **How to read it.** Compare separate evaluation or decision dimensions; cells are not measurements. Components: Reach evidence; Overlap evidence; Freshness; Consent; Suppression; Activation readiness.
+
+**Step-by-step workflow:** Compare supplied reach, overlap, freshness, purpose, suppression and readiness evidence; identify constraints and produce an explanation with sources and unknowns.
+
+**How to adapt the current repository:** Reuse OptimizeAgent's evidence-bound logic; add normalized Google aggregate inputs and separate deterministic checks for proposed criteria.
+
+**Outputs, failure handling and validation:** Test missing reach and incompatible report grain; avoid inferred membership, activation eligibility or promised uplift.
 
 ### 08. Write approval concept
 
@@ -1428,6 +1476,12 @@ Audience definition and management assistance. Existing AEP capability agents re
 
 **How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Proposed definition; Manage permission; Independent approval; Revalidate payload; Manual handoff.
 
+**Step-by-step workflow:** Build a typed proposed change, check operation permission, bind approval to exact payload and revalidate immediately before handoff.
+
+**How to adapt the current repository:** Reuse deterministic security/policy.py and graph.py approval boundary. Google changes remain manual proposals until a separate mutation adapter is implemented.
+
+**Outputs, failure handling and validation:** Test self-approval, changed payload, denied scope and replay; no Google Ads mutation occurs in this design.
+
 ### 09. B2B audience hypothesis
 
 ![adobe-audience-agent: B2B audience hypothesis](docs/graphics/google-ads/09-domain-controls.svg)
@@ -1436,6 +1490,12 @@ Audience definition and management assistance. Existing AEP capability agents re
 
 **How to read it.** Branches are independent inputs or analyses that converge for a checked result. Components: Authorized account evidence; Role hypothesis; Intent evidence; Review suggested segment.
 
+**Step-by-step workflow:** From authorized account-level evidence, construct B2B role and intent hypotheses, compare source facts and propose a reviewable segment concept.
+
+**How to adapt the current repository:** Reuse BuyingGroupAgent reasoning over supplied evidence; add approved aggregate Google reporting context only, not personal inferred roles.
+
+**Outputs, failure handling and validation:** Mark hypotheses and uncertainty; test absent evidence and prohibit fabricated CRM facts or sensitive profiling.
+
 ### 10. Capability regression checks
 
 ![adobe-audience-agent: Capability regression checks](docs/graphics/google-ads/10-domain-validation.svg)
@@ -1443,3 +1503,10 @@ Audience definition and management assistance. Existing AEP capability agents re
 **Concept and architecture.** Verify deterministic capabilities on fixtures before connecting Google services.
 
 **How to read it.** Compare separate evaluation or decision dimensions; cells are not measurements. Components: Exact duplicate detection; Missing reach; Zero denominator; Unknown schema field; Denied permission; Approval binding.
+
+**Step-by-step workflow:** Use fixtures for exact duplicate, missing size, zero baseline, invalid field, denied permission and changed approval payload. Execute deterministic capabilities and inspect source IDs.
+
+**How to adapt the current repository:** Extend existing capability and policy tests with mocked Google repository implementation; no real credentials required.
+
+**Outputs, failure handling and validation:** Gate on exact calculation, refusal correctness, schema validity and independent approval integrity.
+
