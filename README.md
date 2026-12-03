@@ -1510,3 +1510,106 @@ Google integration references: [Google Ads reporting](https://developers.google.
 
 **Outputs, failure handling and validation:** Gate on exact calculation, refusal correctness, schema validity and independent approval integrity.
 
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Meta audience definition assistant.** Reuse api.py, planner.py, graph.py, models.py, repository.py, security/policy.py and capability agents. Add separate Meta audience metadata reader; do not translate arbitrary AEP XDM rules to Meta targeting or upload audiences.
+
+Independent proposed adaptations; no live Meta integration, official affiliation, internal architecture or measured outcomes claimed. Validate API version, app review, permissions and platform terms before implementing.
+
+### 01. Capability selection graph
+
+![adobe-audience-agent: Capability selection graph](docs/graphics/meta-facebook/01-capability-selection-graph.svg)
+
+**Concept and step-by-step workflow:** Resolve account and requested operation, choose typed capability and execute only supported reads or draft proposals; return source facts.
+
+**Diagram reading guide:** Audience request → Inventory agent; Audience request → Size agent; Audience request → Duplicate agent; Audience request → Proposal agent; Audience request → Optimize agent. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse planner.py/graph.py and capability registry; add Meta-facing repository contracts beside AEP client.
+
+**Expected outputs, failure handling and validation:** Unsupported audience type or write intent denied; never access raw membership.
+
+### 02. Definition equivalence comparison
+
+![adobe-audience-agent: Definition equivalence comparison](docs/graphics/meta-facebook/02-definition-equivalence-comparison.svg)
+
+**Concept and step-by-step workflow:** Normalize supported fields/operators, compare canonical clauses and distinguish exact definitions from semantic similarity or shared membership.
+
+**Diagram reading guide:** Two allowed definitions → Canonicalize A; Two allowed definitions → Canonicalize B; Canonicalize A → Exact comparison result; Canonicalize B → Exact comparison result. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse DuplicateAgent; implement Meta-specific parser for documented metadata fields, not arbitrary XDM conversion.
+
+**Expected outputs, failure handling and validation:** Same names or similar estimated reach do not prove equivalence; missing fields are unknown.
+
+### 03. Reach snapshot change
+
+![adobe-audience-agent: Reach snapshot change](docs/graphics/meta-facebook/03-reach-snapshot-change.svg)
+
+**Concept and step-by-step workflow:** Compare permitted aggregate values only for the same definition and comparable window. Compute percentage change if nonzero baseline.
+
+**Diagram reading guide:** Definition version → Snapshot A → Snapshot B → Comparable denominator → Change calculation. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse SizeAgent/SizeChangeAgent; add typed source report definitions and unavailable/thresholded values.
+
+**Expected outputs, failure handling and validation:** Zero baseline is undefined; no fabricated estimated audience size.
+
+### 04. Typed ad-set proposal
+
+![adobe-audience-agent: Typed ad-set proposal](docs/graphics/meta-facebook/04-typed-ad-set-proposal.svg)
+
+**Concept and step-by-step workflow:** Translate approved contextual objective into typed draft with explicit allowed fields; reject sensitive/disallowed characteristics and unsupported targeting.
+
+**Diagram reading guide:** Natural-language brief → Allowlisted attributes → Validate supported schema → Policy check → Draft for reviewer. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse CreateAgent and typed planner; add Meta schema validation and separate deterministic restrictions, draft-only.
+
+**Expected outputs, failure handling and validation:** No live Custom Audience creation, list upload or activation.
+
+### 05. Metadata resource relationships
+
+![adobe-audience-agent: Metadata resource relationships](docs/graphics/meta-facebook/05-metadata-resource-relationships.svg)
+
+**Concept and step-by-step workflow:** Link only authorized resource identifiers and definition/metric provenance. Distinguish configuration from measured size and purpose evidence.
+
+**Diagram reading guide:** Ad account → Ad set; Ad set → Audience reference; Audience reference → Definition version; Audience reference → Aggregate snapshot; Definition version → Purpose evidence. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Extend repository.py contracts with Meta resource identifiers; relationship graph is proposed additional storage.
+
+**Expected outputs, failure handling and validation:** Reject cross-account mapping; no person-level social-graph join.
+
+### 06. Meta audience adapter pipeline
+
+![adobe-audience-agent: Meta audience adapter pipeline](docs/graphics/meta-facebook/06-meta-audience-adapter-pipeline.svg)
+
+**Concept and step-by-step workflow:** Use least necessary permissions and supported API version; normalize account/source and definition fields, report unavailable data explicitly.
+
+**Diagram reading guide:** Approved app and account → Read supported metadata → Normalize resource IDs → Validate capability input → Return evidence. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Implement new read-only adapter alongside aep/client.py; preserve AEP functionality and separate Meta mapping.
+
+**Expected outputs, failure handling and validation:** Test quota, revoked access and unsupported fields; no claim of existing integration.
+
+### 07. Audience proposal review matrix
+
+![adobe-audience-agent: Audience proposal review matrix](docs/graphics/meta-facebook/07-audience-proposal-review-matrix.svg)
+
+**Concept and step-by-step workflow:** Inspect evidence and restrictions before presenting draft. Reviewer evaluates proposal, not permission to upload identities or activate media.
+
+**Diagram reading guide:** Independent dimensions: Definition validity; Allowed objective; Source freshness; Consent evidence; Unsupported attributes; Human review. No measured values are implied.
+
+**How to adapt the current repository:** Reuse OptimizeAgent and deterministic security boundary; introduce Meta-specific rule set after verifying current platform policies.
+
+**Expected outputs, failure handling and validation:** Reject sensitive inference and absent required evidence; no guaranteed reach or uplift.
+
+### 08. Capability regression suite
+
+![adobe-audience-agent: Capability regression suite](docs/graphics/meta-facebook/08-capability-regression-suite.svg)
+
+**Concept and step-by-step workflow:** Execute synthetic capability fixtures and mock Meta responses; inspect calculation, schema and authorization independently.
+
+**Diagram reading guide:** Independent dimensions: Exact duplicate; Unknown size; Zero denominator; Invalid field; Denied scope; Approval binding. No measured values are implied.
+
+**How to adapt the current repository:** Extend existing tests using fake repository adapter and script model outputs.
+
+**Expected outputs, failure handling and validation:** No live Meta account action; preserve original AEP regression results.
+
+Official references: [Meta Marketing API](https://developers.facebook.com/docs/marketing-api/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
