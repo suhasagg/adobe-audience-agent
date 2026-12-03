@@ -1360,38 +1360,86 @@ Before using with a real Adobe tenant:
  working / episodic / semantic / procedural
 ```
 
-## Google Ads engineering — detailed visual reference gallery
+## Google Ads engineering — repository-specific visual design gallery
 
-Eight conceptual diagrams describe proposed Google Ads extensions. Existing project capabilities remain as documented; proposed graphs, connectors and cloud services are not claims of implementation, benchmark results or affiliation.
+Audience definition and management assistance. Existing AEP capability agents retrieve inventory and authoritative sizes, detect equivalent definitions, propose segments and enforce write approval; Google adaptation is conceptual. The ten diagrams below are independent conceptual proposals; they do not claim Google integration, deployment, measured results or affiliation.
 
-### End-to-end reference architecture
+### 01. Audience capability routing
 
-![End-to-end reference architecture](docs/graphics/google-ads/01-system-architecture.svg)
+![adobe-audience-agent: Audience capability routing](docs/graphics/google-ads/01-system-architecture.svg)
 
-### Typed advertising knowledge graph
+**Concept and architecture.** Route to the minimum necessary capability; authoritative reach cannot be inferred from LLM text.
 
-![Typed advertising knowledge graph](docs/graphics/google-ads/02-knowledge-graph.svg)
+**How to read it.** Nodes are domain components; arrows identify proposed dependencies or feedback. Components: Audience request; Inventory agent; Size agent; Duplicate agent; Create agent; Optimize agent.
 
-### Bounded multi-agent reasoning
+### 02. Audience definition equivalence
 
-![Bounded multi-agent reasoning](docs/graphics/google-ads/03-agent-workflow.svg)
+![adobe-audience-agent: Audience definition equivalence](docs/graphics/google-ads/02-knowledge-graph.svg)
 
-### Data ingestion and freshness
+**Concept and architecture.** Exact canonical equivalence differs from shared membership or approximate semantic similarity.
 
-![Data ingestion and freshness](docs/graphics/google-ads/04-data-pipeline.svg)
+**How to read it.** Branches are independent inputs or analyses that converge for a checked result. Components: Two definitions; Normalize clauses A; Normalize clauses B; Canonical equality review.
 
-### Security and human approval
+### 03. Size change tracking
 
-![Security and human approval](docs/graphics/google-ads/05-governance.svg)
+![adobe-audience-agent: Size change tracking](docs/graphics/google-ads/03-agent-workflow.svg)
 
-### Retrieval, reasoning and SLO plan
+**Concept and architecture.** Use comparable definitions and reporting windows; missing or zero baseline requires explicit handling.
 
-![Retrieval, reasoning and SLO plan](docs/graphics/google-ads/06-evaluation.svg)
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Authoritative size A; Timestamp A; Authoritative size B; Timestamp B; Compute percent change.
 
-### Advertising decision walkthrough
+### 04. Typed segment proposal
 
-![Advertising decision walkthrough](docs/graphics/google-ads/07-use-case.svg)
+![adobe-audience-agent: Typed segment proposal](docs/graphics/google-ads/04-data-pipeline.svg)
 
-### Google Cloud deployment blueprint
+**Concept and architecture.** Reject unresolved fields and unsupported Google audience types; no live connector is implemented.
 
-![Google Cloud deployment blueprint](docs/graphics/google-ads/08-cloud-deployment.svg)
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Natural language brief; Resolve allowed fields; Build typed conditions; Validate schema; Review proposal.
+
+### 05. Audience metadata model
+
+![adobe-audience-agent: Audience metadata model](docs/graphics/google-ads/05-governance.svg)
+
+**Concept and architecture.** Segment definitions and aggregate snapshots are distinct from raw member records.
+
+**How to read it.** Nodes are domain components; arrows identify proposed dependencies or feedback. Components: Segment definition; Condition clause; Source schema; Size snapshot; Campaign reference; Purpose policy.
+
+### 06. Proposed Google audience mapping
+
+![adobe-audience-agent: Proposed Google audience mapping](docs/graphics/google-ads/06-evaluation.svg)
+
+**Concept and architecture.** AEP XDM is not directly interchangeable with Google Ads resource schemas.
+
+**How to read it.** Sources are separated from mapping and analysis outputs. Components: Ads audience metadata; GA4 audience aggregates; Authorized CRM schema; Explicit resource mapping; Typed definition; Read-only analysis.
+
+### 07. Optimization criteria
+
+![adobe-audience-agent: Optimization criteria](docs/graphics/google-ads/07-use-case.svg)
+
+**Concept and architecture.** Use supplied evidence only; no invented reach or propensity.
+
+**How to read it.** Compare separate evaluation or decision dimensions; cells are not measurements. Components: Reach evidence; Overlap evidence; Freshness; Consent; Suppression; Activation readiness.
+
+### 08. Write approval concept
+
+![adobe-audience-agent: Write approval concept](docs/graphics/google-ads/08-cloud-deployment.svg)
+
+**Concept and architecture.** The original AEP workflow has a write gate; the Google proposal stays read-only pending implementation.
+
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Proposed definition; Manage permission; Independent approval; Revalidate payload; Manual handoff.
+
+### 09. B2B audience hypothesis
+
+![adobe-audience-agent: B2B audience hypothesis](docs/graphics/google-ads/09-domain-controls.svg)
+
+**Concept and architecture.** Do not infer individual roles or CRM facts beyond authorized inputs.
+
+**How to read it.** Branches are independent inputs or analyses that converge for a checked result. Components: Authorized account evidence; Role hypothesis; Intent evidence; Review suggested segment.
+
+### 10. Capability regression checks
+
+![adobe-audience-agent: Capability regression checks](docs/graphics/google-ads/10-domain-validation.svg)
+
+**Concept and architecture.** Verify deterministic capabilities on fixtures before connecting Google services.
+
+**How to read it.** Compare separate evaluation or decision dimensions; cells are not measurements. Components: Exact duplicate detection; Missing reach; Zero denominator; Unknown schema field; Denied permission; Approval binding.
